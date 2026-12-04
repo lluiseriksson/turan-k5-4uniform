@@ -43,7 +43,7 @@ $$\frac{11}{16} = 0.6875 \;\le\; \pi\!\left(K_5^{(4)}\right) \;\le\; \frac{8{,}8
   lake build
   lake env lean CheckAxioms.lean
   ```
-- **Upstream Discovery & Rounding Pipeline (strictly outside the verification trust boundary):** [`scripts/certify_turan_k5_4.py`](scripts/certify_turan_k5_4.py).
+- **Upstream Discovery & Rounding Pipeline (strictly outside the verification trust boundary; requires `numpy`, `scipy`, `cvxpy`, `clarabel`):** [`scripts/certify_turan_k5_4.py`](scripts/certify_turan_k5_4.py) and [`scripts/probe_total_edge_smash.py`](scripts/probe_total_edge_smash.py) (portable relative paths).
 
 ## Explicit Trust Boundary
 

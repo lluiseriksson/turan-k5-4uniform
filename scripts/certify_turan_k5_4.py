@@ -1,9 +1,12 @@
 """
-CYCLE 19 EXACT INTEGER CERTIFICATION ENGINE:
-Certifies pi(K_5^(4)) <= U < 0.7071 (< 1/sqrt(2) < 71/100, >60% of 1941-2026 Turan gap closed!)
-via Total-Edge E_cut = 20 (374,367 Case-1 reps, 9,747 Case-2 tuples) + Wedderburn E_flag = 10
-+ exact integer lower-triangular Cholesky Gram factors L (Q = L L^T / D_g^2, automatically PSD!)
-+ exact integer stabilizer averaging + exact integer pairwise envelopes + exact finite-n K bounds!
+CYCLE 19 EXACT INTEGER CERTIFICATION ENGINE (outside verification trust boundary):
+Discovers and rounds the N=7 flag-algebra certificate for pi(K_5^(4)) <= 8,837,831/12,500,000
+via Total-Edge E_cut = 20 (374,367 Aut(H_0)-rooted Case-1 reps, 9,747 Case-2 tuples)
++ real Wedderburn E_flag = 10 + exact integer lower-triangular Cholesky Gram factors L
+(Q = L L^T / D_g^2, automatically PSD) + exact integer stabilizer averaging + pairwise envelopes.
+
+External discovery dependencies (NOT required by verify/ scripts):
+  numpy, scipy, cvxpy, clarabel
 """
 import itertools, json, math, hashlib, pathlib, time
 from fractions import Fraction
@@ -12,7 +15,9 @@ import scipy.sparse as sp
 import cvxpy as cp
 
 t0 = time.time()
-code = open(r"C:\Trabajo\turan-k5-4uniform\scripts\probe_total_edge_smash.py").read()
+SCRIPTS_DIR = pathlib.Path(__file__).resolve().parent
+ROOT_DIR = SCRIPTS_DIR.parent
+code = (SCRIPTS_DIR / "probe_total_edge_smash.py").read_text(encoding="utf-8")
 idx = code.index("solve_config(E_cut=23")
 exec(code[:idx])
 
@@ -430,7 +435,7 @@ for name, thresh in [("Markstrom 1753/2380", Fraction(1753, 2380)), ("18/25 (0.7
     print(f"Envelope-sharp threshold for < {name}: n >= {n} (at n-1={n-1}: {float(env_n(n-1)):.8f}, at n={n}: {float(env_n(n)):.8f})", flush=True)
 
 # Write compact zero-float JSON certificate!
-cert_dir = pathlib.Path(r"C:\Trabajo\turan-k5-4uniform\certs")
+cert_dir = ROOT_DIR / "certs"
 cert_dir.mkdir(parents=True, exist_ok=True)
 cert_obj = {
     "schema": "turan-k5-4uniform-n7-v1",
