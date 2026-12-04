@@ -264,22 +264,22 @@ Crucially, the Wedderburn basis is \emph{discarded} after discovery and never en
 
 \begin{table}[t]
 \centering\small
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{5pt}
 \caption{Systematic progression of $N=7$ Total-Edge flag-algebra bounds on $\pi(\Kf)$ (all including $(4,5)$, $(2,4)$, $(3,5)$, and $(5,6)$ blocks with exact $E_{\max}(H)$ and spread $\le 10$ filtering) and exact certified rounding summary.}
 \label{tab:ablation}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
-Configuration & Case-1 reps & Case-2 & Bound on $\pi(\Kf)$ & Gain vs.\ $\frac{1753}{2380}$ & Gap closed \\
+$(E_{\mathrm{cut}}, E_{\mathrm{flag}})$ & Case-1 reps & Case-2 & Bound on $\pi(\Kf)$ & Gain vs.\ $\frac{1753}{2380}$ & Gap closed \\
 \midrule
-$E_{\mathrm{cut}} = 23$, $E_{\mathrm{flag}} = 11$ (float) & $13{,}423$  & $10{,}694$ & $0.71963423$ & $-0.01692039$ & $34.49\%$ \\
-$E_{\mathrm{cut}} = 23$, $E_{\mathrm{flag}} = 10$ (float) & $13{,}423$  & $10{,}694$ & $0.71782420$ & $-0.01873042$ & $38.18\%$ \\
-$E_{\mathrm{cut}} = 22$, $E_{\mathrm{flag}} = 11$ (float) & $52{,}451$  & $10{,}510$ & $0.71682046$ & $-0.01973416$ & $40.23\%$ \\
-$E_{\mathrm{cut}} = 22$, $E_{\mathrm{flag}} = 10$ (float) & $52{,}451$  & $10{,}510$ & $0.71356601$ & $-0.02298861$ & $46.86\%$ \\
-$E_{\mathrm{cut}} = 22$, $E_{\mathrm{flag}} = 9$ (float)  & $52{,}451$  & $10{,}510$ & $0.71330737$ & $-0.02324725$ & $47.39\%$ \\
-$E_{\mathrm{cut}} = 21$, $E_{\mathrm{flag}} = 10$ (float) & $157{,}176$ & $10{,}199$ & $0.70999500$ & $-0.02655962$ & $54.14\%$ \\
-$E_{\mathrm{cut}} = 20$, $E_{\mathrm{flag}} = 10$ (float) & $374{,}367$ & $9{,}747$  & $0.70702496$ & $-0.02952967$ & $60.20\%$ \\
+$(23, 11)$ (float) & $13{,}423$  & $10{,}694$ & $0.71963423$ & $-0.01692039$ & $34.49\%$ \\
+$(23, 10)$ (float) & $13{,}423$  & $10{,}694$ & $0.71782420$ & $-0.01873042$ & $38.18\%$ \\
+$(22, 11)$ (float) & $52{,}451$  & $10{,}510$ & $0.71682046$ & $-0.01973416$ & $40.23\%$ \\
+$(22, 10)$ (float) & $52{,}451$  & $10{,}510$ & $0.71356601$ & $-0.02298861$ & $46.86\%$ \\
+$(22, 9)$ (float)  & $52{,}451$  & $10{,}510$ & $0.71330737$ & $-0.02324725$ & $47.39\%$ \\
+$(21, 10)$ (float) & $157{,}176$ & $10{,}199$ & $0.70999500$ & $-0.02655962$ & $54.14\%$ \\
+$(20, 10)$ (float) & $374{,}367$ & $9{,}747$  & $0.70702496$ & $-0.02952967$ & $60.20\%$ \\
 \midrule
-\textbf{Certified exact ($E_{\mathrm{cut}}=20, E_{\mathrm{flag}}=10$)} & $\mathbf{374{,}367}$ & $\mathbf{9{,}747}$ & $\mathbf{0.70702648}$ & $\mathbf{-0.02952814}$ & $\mathbf{60.19\%}$ \\
+\textbf{$(20, 10)$ (certified exact)} & $\mathbf{374{,}367}$ & $\mathbf{9{,}747}$ & $\mathbf{0.70702648}$ & $\mathbf{-0.02952814}$ & $\mathbf{60.19\%}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
