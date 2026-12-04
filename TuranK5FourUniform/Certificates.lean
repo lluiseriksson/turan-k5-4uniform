@@ -226,30 +226,54 @@ theorem env_lt_71_100_all_n (n : Nat) (hn : 371 ≤ n) :
     envNum n * 100 < 71 * envDen n :=
   env_lt_for_all_ge 371 71 100 (by decide) env_371_lt_71_100 n hn
 
-/-- Concrete covering-number improvement at n = 43:
-    C(43, 4) = 123,410, env(43) * 123,410 < 90,811 => ex(43, K_5^(4)) <= 90,810
-    => T(43, 5, 4) = C(43, 39, 38) >= 32,600 (beating Markstrom's 32,512 by +88 blocks!). -/
+/-- Exact iterated-KNS all-n tail bound from Markstrom T(17,5,4) >= 627:
+    T_KNS(100)/C(100,4) + 4/(3*C(100,3)) = 1,036,704/3,921,225 + 4/485,100 = 3,110,209/11,763,675 < 2644/10000.
+    Hence 1 - T_KNS(n)/C(n,4) > 7356/10000 for ALL n >= 17! -/
+theorem kns_tail_lt_2644_10000 :
+    (1036704 * 485100 + 4 * 3921225) * 10000 < 2644 * (3921225 * 485100) := by decide
+
+/-- Envelope at n = 44 is strictly below 7356/10000 (beating the all-n iterated KNS limit!). -/
+theorem env_44_lt_7356_10000 : envNum 44 * 10000 < 7356 * envDen 44 := by decide
+
+/-- ALL-n THEOREM 4: For EVERY n >= 44, our envelope is strictly below 7356/10000,
+    so our covering lower bound strictly exceeds iterated KNS/Schonheim from T(17,5,4) >= 627! -/
+theorem env_lt_kns_limit_all_n (n : Nat) (hn : 44 ≤ n) :
+    envNum n * 10000 < 7356 * envDen n :=
+  env_lt_for_all_ge 44 7356 10000 (by decide) env_44_lt_7356_10000 n hn
+
+/-- Density crossover at n = 43 (vs uniterated 627/2380; iterated KNS gives 32,621 > 32,600):
+    C(43, 4) = 123,410, env(43) * 123,410 < 90,811 => ex(43, K_5^(4)) <= 90,810, T(43,5,4) >= 32,600. -/
 theorem covering_bound_n43 :
     envNum 43 * 123410 < 90811 * envDen 43 ∧
     123410 - 90810 = 32600 ∧
     627 * 123410 ≤ 32512 * 2380 ∧
     32511 * 2380 < 627 * 123410 := by decide
 
+/-- First genuinely new covering-number lower bound over iterated KNS/Schonheim (n = 44):
+    C(44, 4) = 135,751, env(44) * 135,751 < 99,791 => ex(44, K_5^(4)) <= 99,790
+    => T(44, 5, 4) >= 35,961 (beating iterated KNS 35,884 by +77 blocks!). -/
+theorem covering_bound_n44 :
+    envNum 44 * 135751 < 99791 * envDen 44 ∧
+    135751 - 99790 = 35961 ∧
+    35884 < 35961 := by decide
+
 /-- Concrete covering-number improvement at n = 50:
     C(50, 4) = 230,300, env(50) * 230,300 < 168,426 => ex(50, K_5^(4)) <= 168,425
-    => T(50, 5, 4) >= 61,875 (vs Markstrom's 60,672: +1,203 blocks!). -/
+    => T(50, 5, 4) >= 61,875 (vs iterated KNS 60,880: +995 blocks; vs uniterated 60,672: +1,203). -/
 theorem covering_bound_n50 :
     envNum 50 * 230300 < 168426 * envDen 50 ∧
     230300 - 168425 = 61875 ∧
+    60880 < 61875 ∧
     627 * 230300 ≤ 60672 * 2380 ∧
     60671 * 2380 < 627 * 230300 := by decide
 
 /-- Concrete covering-number improvement at n = 100:
     C(100, 4) = 3,921,225, env(100) * 3,921,225 < 2,817,366 => ex(100, K_5^(4)) <= 2,817,365
-    => T(100, 5, 4) >= 1,103,860 (vs Markstrom's 1,033,029: +70,831 blocks!). -/
+    => T(100, 5, 4) >= 1,103,860 (vs iterated KNS 1,036,704: +67,156 blocks!). -/
 theorem covering_bound_n100 :
     envNum 100 * 3921225 < 2817366 * envDen 100 ∧
     3921225 - 2817365 = 1103860 ∧
+    1036704 < 1103860 ∧
     627 * 3921225 ≤ 1033029 * 2380 ∧
     1033028 * 2380 < 627 * 3921225 := by decide
 

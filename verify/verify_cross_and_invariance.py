@@ -7,9 +7,12 @@ Independent Cross-Check, Exact Zero-Float n=8 Finite Identity, Burnside, and S_7
   2. Exact zero-float Fraction identity LHS == RHS (exact equality, 0 discrepancy!) on 5 concrete dense
      maximal K_5^(4)-free 8-vertex 4-graphs, AND verifies every 7-subset satisfies Psi(G_7) <= U.
   3. Exact S_7 relabelling invariance of Psi on 60 random S_7 permutations of dense K_5^(4)-free 7-graphs.
-  4. Direct Psi(G_7) <= Case-2 upper bound <= U on 300 random K_5^(4)-free Case-2 7-graphs (E <= 19).
-  5. Exact rational arithmetic check of Giraud (1990) 11/16 < U < 1/sqrt(2) (via U^2 < 1/2!) < 71/100 < 1753/2380
-     and concrete finite-n covering lower bound T(43, 5, 4) >= 32,600 > 32,512.
+  4. Direct Psi(G_7) <= U on 100 random K_5^(4)-free Case-2 7-graphs (E <= 19).
+  5. Independent verification of |W_tau| = (1, 4, 19, 72, 199), exact S_7-isomorphism counts at top
+     Case-1 levels (E=28:1, E=27:1, E=26:19, E=25:188; 209 classes total) with direct Psi <= U on all 209,
+     and independent exact rational iterated KNS/Schonheim sequence from Markstrom T(17,5,4) >= 627
+     confirming genuine new covering lower bounds for every n >= 44 (starting at T(44,5,4) >= 35,961 > 35,884).
+  6. Exact rational arithmetic check of Giraud (1990) 11/16 < U < 1/sqrt(2) (via U^2 < 1/2!) < 71/100 < 1753/2380.
 """
 import ast
 import hashlib
@@ -218,10 +221,12 @@ def main():
     t5_to_6 = [e6_id[t + (5,)] for t in t5]
 
     Q5_info = {}  # tid -> (g_sz, Qbar_int, w2i)
+    w_sizes = []
     lt_idx = 0
     for tid, rep in enumerate(q5_reps):
         base6 = sum((1 << m5_to_6[j]) for j in range(5) if (rep >> j) & 1)
         wt = [w for w in range(1024) if canon6.get(base6 | sum((1 << t5_to_6[j]) for j in range(10) if (w >> j) & 1), -1) in sf_set]
+        w_sizes.append(len(wt))
         if len(wt) < 2:
             continue
         w2i = {w: i for i, w in enumerate(wt)}
@@ -232,6 +237,7 @@ def main():
         nf = len(wt)
         Qb = [[sum(Qi[ap[i]][ap[j]] for ap in acts) for j in range(nf)] for i in range(nf)]
         Q5_info[tid] = (len(acts), Qb, w2i)
+    assert w_sizes == [1, 4, 19, 72, 199], f"Unexpected |W_tau| sizes: {w_sizes}"
 
     def eval_psi_7_exact(verts, E_set):
         # Returns exact Fraction Psi(G[verts]) directly from definitions!
@@ -373,33 +379,165 @@ def main():
         assert val <= U, f"Random Case-2 graph exceeded U: {val} > {U}"
         c2_checked += 1
 
-    # 5. Exact headline arithmetic checks: 11/16 < U < 1/sqrt(2) (via U^2 < 1/2) < 71/100 < 1753/2380
+    # 5. Independent exact S_7-isomorphism enumeration & direct Psi <= U for all top Case-1 levels (E >= 25)
+    e7_all = list(itertools.combinations(range(7), 4))
+    e7_id = {e: i for i, e in enumerate(e7_all)}
+    e6_to_7 = [e7_id[e] for e in e6]
+    n20_to_7 = [e7_id[e] for e in new20]
+    rank6 = [(ec6[i], i) for i in range(122)]
+    # Precompute vertex-deletion edge index lists for fast 6-subgraph extraction
+    sub6_idx = []
+    for v in range(7):
+        rem_v = [u for u in range(7) if u != v]
+        sub6_idx.append([e7_id[(rem_v[a], rem_v[b], rem_v[c], rem_v[d])] for (a, b, c, d) in e6])
+    # Precompute one canonicalizing perm6 for every valid 6-mask with e >= 11, and Aut(H_0) for e0 >= 11
+    cids_ge11 = [c for c in range(122) if ec6[c] >= 11]
+    aut_h0 = {}
+    perm_to_rep6 = {}
+    for cid in cids_ge11:
+        m0 = reps6[cid]
+        auts = []
+        for p in perms6:
+            nm = 0
+            for j, (a, b, c, d) in enumerate(e6):
+                if (m0 >> j) & 1:
+                    nm |= 1 << e6_id[tuple(sorted((p[a], p[b], p[c], p[d])))]
+            if nm == m0:
+                auts.append(p)
+            if nm not in perm_to_rep6:
+                # p maps m0 -> nm, so inv(p) maps nm -> m0
+                invp = [0] * 6
+                for i6 in range(6):
+                    invp[p[i6]] = i6
+                perm_to_rep6[nm] = tuple(invp)
+        aut_h0[cid] = auts
+    # Precompute 20-bit edge permutation of each Aut(H_0) element for instant Aut(H_0) dedup
+    iso_s7_seen = set()
+    iso_s7_by_E = {25: 0, 26: 0, 27: 0, 28: 0}
+    for cid in cids_ge11:
+        e0 = ec6[cid]
+        m0 = reps6[cid]
+        base7 = sum((1 << e6_to_7[j]) for j in range(15) if (m0 >> j) & 1)
+        forbs = [sum(1 << n20_id[t + (6,)] for t in itertools.combinations(S, 3)) for si, S in enumerate(e6) if (m0 >> si) & 1]
+        # Build Aut(H_0) action on the 20 incident edges
+        aut_maps20 = [[n20_id[tuple(sorted((p[a], p[b], p[c]))) + (6,)] for (a, b, c, _) in new20] for p in aut_h0[cid]]
+        min_d = 25 - e0
+        seen_aut = set()
+
+        def dfs_top(idx, mask20, wt):
+            if wt + (20 - idx) < min_d:
+                return
+            if idx == 20:
+                # Fast Aut(H_0) canonicalization on the 20-bit mask first!
+                cm20 = mask20
+                for am in aut_maps20:
+                    nm20 = 0
+                    for j in range(20):
+                        if (mask20 >> j) & 1:
+                            nm20 |= 1 << am[j]
+                    if nm20 < cm20:
+                        cm20 = nm20
+                if cm20 in seen_aut:
+                    return
+                seen_aut.add(cm20)
+                full7 = base7 | sum((1 << n20_to_7[j]) for j in range(20) if (cm20 >> j) & 1)
+                E_tot = e0 + wt
+                sub_masks = []
+                sub_cids = []
+                for v in range(7):
+                    sm = 0
+                    idxs = sub6_idx[v]
+                    for j6 in range(15):
+                        if (full7 >> idxs[j6]) & 1:
+                            sm |= 1 << j6
+                    sub_masks.append(sm)
+                    sub_cids.append(canon6[sm])
+                if max(rank6[c] for c in sub_cids) != rank6[cid]:
+                    return
+                # Exact full S_7 canonicalization over all v_star attaining max rank6 (only |Aut(H_0)| perms per v_star!)
+                best_m = None
+                for v_star in range(7):
+                    if sub_cids[v_star] != cid:
+                        continue
+                    rem_v = [u for u in range(7) if u != v_star]
+                    p_base = perm_to_rep6[sub_masks[v_star]]
+                    for a6 in aut_h0[cid]:
+                        # map rem_v[i] -> a6[p_base[i]], v_star -> 6
+                        vmap = [0] * 7
+                        for i6 in range(6):
+                            vmap[rem_v[i6]] = a6[p_base[i6]]
+                        vmap[v_star] = 6
+                        nm = 0
+                        for je, (a, b, c, d) in enumerate(e7_all):
+                            if (full7 >> je) & 1:
+                                nm |= 1 << e7_id[tuple(sorted((vmap[a], vmap[b], vmap[c], vmap[d])))]
+                        if best_m is None or nm < best_m:
+                            best_m = nm
+                if best_m not in iso_s7_seen:
+                    iso_s7_seen.add(best_m)
+                    iso_s7_by_E[E_tot] += 1
+                    E_set_top = {e7_all[je] for je in range(35) if (full7 >> je) & 1}
+                    assert eval_psi_7_exact(list(range(7)), E_set_top) <= U
+                return
+            nm20 = mask20 | (1 << idx)
+            if not any((nm20 & f) == f for f in forbs):
+                dfs_top(idx + 1, nm20, wt + 1)
+            dfs_top(idx + 1, mask20, wt)
+        dfs_top(0, 0, 0)
+    assert iso_s7_by_E == {25: 188, 26: 19, 27: 1, 28: 1}, f"Unexpected S_7 iso counts: {iso_s7_by_E}"
+
+    # 6. Exact headline arithmetic checks & full iterated KNS/Schonheim comparison from T(17,5,4) >= 627
     assert Fraction(11, 16) < U
     assert U * U < Fraction(1, 2)  # exact proof that U < 1/sqrt(2)!
     assert U < Fraction(71, 100) < Fraction(18, 25) < Fraction(1753, 2380)
-    # Concrete covering number check at n = 43: C(43, 4) = 123410
-    c43_4 = (43 * 42 * 41 * 40) // 24
-    assert c43_4 == 123410
     K_den = cert["K_den"]
     K45 = Fraction(cert["K45_num"], K_den)
     K24 = Fraction(cert["K24_num"], K_den)
     K35 = Fraction(cert["K35_num"], K_den)
     K56 = Fraction(cert["K56_num"], K_den)
-    env43 = U + K45 * Fraction(1, 38) + K24 * Fraction(2 * 79, 39 * 38) + K35 * Fraction(2 * 77, 38 * 37) + K56 * Fraction(1, 37)
-    assert env43 < Fraction(1753, 2380)
-    ex43_upper = (env43.numerator * c43_4) // env43.denominator
-    T43_lower = c43_4 - ex43_upper
-    markstrom_T43 = (627 * c43_4 + 2379) // 2380
-    assert T43_lower > markstrom_T43
+
+    def env_exact(n):
+        return U + K45 * Fraction(1, n - 5) + K24 * Fraction(2 * (2 * n - 7), (n - 4) * (n - 5)) + \
+            K35 * Fraction(2 * (2 * n - 9), (n - 5) * (n - 6)) + K56 * Fraction(1, n - 6)
+
+    def comb4(n):
+        return (n * (n - 1) * (n - 2) * (n - 3)) // 24
+
+    def comb3(n):
+        return (n * (n - 1) * (n - 2)) // 6
+
+    # Iterated KNS/Schonheim from Markstrom T(17,5,4) >= 627: T(n) >= ceil(n/(n-4) * T(n-1))
+    kns = {17: 627}
+    for n in range(18, 501):
+        kns[n] = (n * kns[n - 1] + (n - 4) - 1) // (n - 4)
+    assert kns[18] == 807 and kns[43] == 32621 and kns[44] == 35884 and kns[50] == 60880 and kns[100] == 1036704
+    # Exact all-n KNS tail bound: T_KNS(n)/C(n,4) <= T_KNS(100)/C(100,4) + 4/(3*C(100,3)) < 2644/10000
+    kns_tail_ub = Fraction(kns[100], comb4(100)) + Fraction(4, 3 * comb3(100))
+    assert kns_tail_ub < Fraction(2644, 10000)
+    assert env_exact(43) < Fraction(1753, 2380)
+    assert env_exact(44) < Fraction(7356, 10000)
+    # Check concrete covering bounds for all n in 44..500 strictly beat iterated KNS!
+    for n in range(44, 501):
+        cn4 = comb4(n)
+        ev = env_exact(n)
+        ex_ub = (ev.numerator * cn4) // ev.denominator
+        T_lb = cn4 - ex_ub
+        assert T_lb > kns[n], f"Failed iterated KNS at n={n}: {T_lb} <= {kns[n]}"
+    c44_4 = comb4(44)
+    ev44 = env_exact(44)
+    T44_lower = c44_4 - ((ev44.numerator * c44_4) // ev44.denominator)
+    assert T44_lower == 35961
 
     elapsed_ms = (time.monotonic_ns() - t0) // 1000000
     print(f"AST_ZERO_FLOAT_AUDIT: PASS ({here.name})")
     print(f"CERT_SHA256: {sha}")
-    print(f"BURNSIDE_N6: 122 PASS | ex(6,K5^4)=12 PASS | ex(7,K5^4)=28 PASS")
+    print(f"BURNSIDE_N6: 122 PASS | ex(6,K5^4)=12 PASS | ex(7,K5^4)=28 PASS | |W_tau|={w_sizes} PASS")
     print(f"EXACT_N8_FINITE_IDENTITY: 5/5 concrete maximal K_5^(4)-free 8-graphs LHS == RHS EXACT PASS")
     print(f"S7_INVARIANCE: 60/60 exact Fraction equalities PASS")
+    print(f"TOP_CASE1_S7_ISO_AUDIT: E>=25 counts {iso_s7_by_E} (209/209 classes <= U) PASS")
     print(f"RANDOM_CASE2_DIRECT_PSI: {c2_checked}/100 <= U PASS")
-    print(f"HEADLINE_INEQUALITIES: 11/16 < {U} < 1/sqrt(2) < 71/100 < 1753/2380 PASS | T(43,5,4) >= {T43_lower} > {markstrom_T43} PASS")
+    print(f"ITERATED_KNS_DOMINATION: all n=44..500 beat KNS(17->n) PASS | T(44,5,4) >= {T44_lower} > {kns[44]} (+77) | tail < 2644/10000 PASS")
+    print(f"HEADLINE_INEQUALITIES: 11/16 < {U} < 1/sqrt(2) < 71/100 < 1753/2380 PASS")
     print(f"ALL_INDEPENDENT_CROSS_CHECKS_PASSED in {elapsed_ms} ms")
 
 

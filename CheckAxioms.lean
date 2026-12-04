@@ -48,6 +48,10 @@ import TuranK5FourUniform
 #print axioms TuranK5FourUniform.env_lt_markstrom_all_n
 #print axioms TuranK5FourUniform.env_lt_18_25_all_n
 #print axioms TuranK5FourUniform.env_lt_71_100_all_n
+#print axioms TuranK5FourUniform.kns_tail_lt_2644_10000
+#print axioms TuranK5FourUniform.env_44_lt_7356_10000
+#print axioms TuranK5FourUniform.env_lt_kns_limit_all_n
 #print axioms TuranK5FourUniform.covering_bound_n43
+#print axioms TuranK5FourUniform.covering_bound_n44
 #print axioms TuranK5FourUniform.covering_bound_n50
 #print axioms TuranK5FourUniform.covering_bound_n100
